@@ -6,6 +6,17 @@ kept in the [VERSION](VERSION) file.
 OpenVDDK's history up to 0.7.5 is in its release notes, the last being
 [docs/RELEASE-NOTES-0.7.5.md](docs/RELEASE-NOTES-0.7.5.md).
 
+## Unreleased
+
+### New
+
+- `OPENVIX_PROXY=http://[user:password@]host:port` in the environment sends
+  the library's connections to vCenter (443) and to the ESXi hosts (902)
+  through an HTTP proxy, which is asked with CONNECT. It is for a vSphere in a
+  network this machine does not reach itself. Names are resolved where the
+  proxy is, and certificates are checked as before. Without the variable
+  nothing changes; `HTTPS_PROXY` is not looked at.
+
 ## v26.12.09
 
 A Go package for Go programs (D-A011): a Go program imports
