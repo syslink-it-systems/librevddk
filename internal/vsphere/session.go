@@ -27,6 +27,8 @@ import (
 	"github.com/vmware/govmomi/vim25"
 	"github.com/vmware/govmomi/vim25/soap"
 	"github.com/vmware/govmomi/vim25/types"
+
+	"github.com/AltaStor/librevddk/internal/netdial"
 )
 
 // ConnectSpec holds what is needed to open a session.
@@ -83,8 +85,21 @@ func Login(ctx context.Context, spec ConnectSpec) (*Session, error) {
 	}
 	tr := sc.DefaultTransport()
 	tr.TLSClientConfig = cfg
-	dialer := &tls.Dialer{NetDialer: &net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second}, Config: cfg}
-	tr.DialTLSContext = dialer.DialContext
+	dialer := net.Dialer{Timeout: 30 * time.Second, KeepAlive: 30 * time.Second}
+	tr.DialTLSContext = func(ctx context.Context, _, addr string) (net.Conn, error) {
+		ctx, cancel := context.WithTimeout(ctx, dialer.Timeout)
+		defer cancel()
+		raw, err := netdial.Dial(ctx, dialer, addr)
+		if err != nil {
+			return nil, err
+		}
+		conn := tls.Client(raw, cfg)
+		if err := conn.HandshakeContext(ctx); err != nil {
+			raw.Close()
+			return nil, err
+		}
+		return conn, nil
+	}
 	tr.TLSHandshakeTimeout = 30 * time.Second
 
 	vc, err := vim25.NewClient(ctx, sc)

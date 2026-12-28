@@ -44,6 +44,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/AltaStor/librevddk/internal/netdial"
 )
 
 // Ticket is vCenter's answer to NfcGetVmFiles (a HostServiceTicket).
@@ -241,7 +243,7 @@ func dial(ctx context.Context, addr string, t Ticket, o Options, aes128 bool) (*
 		port = 902
 	}
 	d := net.Dialer{Timeout: ConnectTimeout}
-	raw, err := d.DialContext(ctx, "tcp", net.JoinHostPort(addr, strconv.Itoa(port)))
+	raw, err := netdial.Dial(ctx, d, net.JoinHostPort(addr, strconv.Itoa(port)))
 	if err != nil {
 		return nil, fmt.Errorf("nfc: connect %s:%d: %w: %w", addr, port, ErrConnect, err)
 	}

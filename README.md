@@ -63,6 +63,8 @@ fix open an issue before you start. Problem reports and questions are welcome as
   8.0.3 on VMFS only ("Writing" in the matrix).
 - Transports HotAdd, NBDSSL and NBD, listed as `hotadd:nbdssl:nbd` (D-0039). HotAdd is used through
   vCenter.
+- A vSphere in a network this machine does not reach itself: `OPENVIX_PROXY=http://host:port` sends
+  the connections to vCenter (443) and to the ESXi hosts (902) through an HTTP proxy
 - Linux x86-64 with glibc 2.28 or newer.
 - Windows x64, built for Windows 10 and Windows Server 2016 or newer, as `vixDiskLib.dll` over
   NBDSSL and NBD, reads and writes; HotAdd is not built for Windows. The DLL exports the 43 public
